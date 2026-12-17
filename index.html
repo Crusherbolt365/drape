@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drape — try it before it ships</title>
+<meta name="description" content="Drape pairs a Clothsy AI virtual try-on with a measurement-based fit verdict, so shoppers order the size they keep.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#studio">Skip to the fitting room</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="wordmark" href="#" aria-label="Drape home">
+      <svg class="mark" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v3M12 6c-4 0-7 2.5-7 6l2 9h10l2-9c0-3.5-3-6-7-6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      Drape
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#studio">Fitting room</a>
+      <a href="#returns">Returns maths</a>
+      <a href="#api">Clothsy API</a>
+    </nav>
+    <p class="mode-badge" id="modeBadge">Demo mode</p>
+  </div>
+  <div class="tape" aria-hidden="true"></div>
+</header>
+
+<main>
+  <section class="intro">
+    <div class="intro-copy">
+      <p class="kicker">HackTheFashion Global'26 · Try-On Commerce</p>
+      <h1>Try it before it ships</h1>
+      <p class="lede">Most returns are not bad clothes. They are the wrong size, ordered blind. Drape puts a Clothsy AI try-on next to a measurement-based fit verdict, so the shopper sees the garment on themselves and orders the size they will keep.</p>
+      <div class="intro-actions">
+        <a class="btn btn-primary" href="#studio">Open the fitting room</a>
+        <a class="btn btn-quiet" href="#returns">How the fit verdict works</a>
+      </div>
+      <p class="intro-note">No account. Measurements stay in this browser.</p>
+    </div>
+    <figure class="intro-figure" aria-label="How a Drape verdict reads">
+      <div class="ticket">
+        <p class="ticket-head"><span>Fitting ticket</span><span class="mono">No. 041</span></p>
+        <p class="ticket-garment">Bias-cut midi dress</p>
+        <dl class="ticket-rows">
+          <div><dt>Recommended size</dt><dd class="mono">M</dd></div>
+          <div><dt>Confidence</dt><dd class="mono">86%</dd></div>
+          <div><dt>Waist ease</dt><dd class="mono">+5 cm</dd></div>
+          <div><dt>Returns risk</dt><dd class="mono">Low · 4/100</dd></div>
+        </dl>
+        <p class="ticket-foot">Clean fit at chest, waist and hip. Order M; L would need the waist taken in.</p>
+      </div>
+      <figcaption>Every try-on ships with a ticket like this one.</figcaption>
+    </figure>
+  </section>
+
+  <section class="studio" id="studio" aria-labelledby="studioTitle">
+    <div class="section-head">
+      <h2 id="studioTitle">The fitting room</h2>
+      <p>Pick a garment, add measurements, read the verdict. Add a photo and a Clothsy key for a live try-on.</p>
+    </div>
+
+    <div class="studio-grid">
+      <div class="rail" aria-labelledby="railTitle">
+        <h3 id="railTitle">Garment rail</h3>
+        <div class="garments" id="garmentList" role="listbox" aria-label="Garments"></div>
+        <div class="fabric">
+          <p class="field-label" id="fabricLabel">Fabric colour</p>
+          <div class="swatches" id="swatches" role="group" aria-labelledby="fabricLabel"></div>
+          <p class="fabric-name mono" id="fabricName"></p>
+        </div>
+        <div class="size-chart">
+          <h4>Size chart, body measurements in cm</h4>
+          <div id="sizeChart"></div>
+        </div>
+      </div>
+
+      <div class="mirror" aria-labelledby="mirrorTitle">
+        <div class="mirror-head">
+          <h3 id="mirrorTitle">Mirror</h3>
+          <p class="mirror-mode mono" id="mirrorMode">Simulation</p>
+        </div>
+        <div class="mirror-frame">
+          <canvas id="mirrorCanvas" width="520" height="680" aria-label="Try-on preview"></canvas>
+          <img id="resultImage" alt="Clothsy AI try-on result" hidden>
+          <p class="mirror-stamp" id="mirrorStamp">Demo simulation — not a Clothsy render</p>
+        </div>
+        <p class="mirror-status" id="mirrorStatus" role="status">Showing the garment on a dress-form silhouette, scaled to the recommended size.</p>
+        <div class="mirror-actions">
+          <label class="btn btn-quiet file-btn">
+            Add your photo
+            <input type="file" id="photoInput" accept="image/jpeg,image/png" hidden>
+          </label>
+          <button class="btn btn-primary" id="tryOnBtn" type="button">Run try-on</button>
+        </div>
+        <label class="consent">
+          <input type="checkbox" id="consentBox">
+          <span>This is my photo, I am an adult, and I agree to it being used for a virtual try-on</span>
+        </label>
+        <p class="fineprint">Only use a photo of an adult who has agreed to the try-on. In demo mode the photo never leaves this browser. With a live key it is sent to Clothsy AI, which deletes uploads within 35 days.</p>
+      </div>
+
+      <div class="verdict" aria-labelledby="verdictTitle">
+        <h3 id="verdictTitle">Fit verdict</h3>
+        <div class="profiles">
+          <p class="field-label">Sample shoppers</p>
+          <div class="profile-row" id="profileRow"></div>
+        </div>
+        <form class="measures" id="measureForm">
+          <label>Height, cm<input type="number" id="mHeight" min="120" max="220" step="0.5" inputmode="decimal"></label>
+          <label>Chest / bust, cm<input type="number" id="mChest" min="60" max="160" step="0.5" inputmode="decimal"></label>
+          <label>Waist, cm<input type="number" id="mWaist" min="45" max="160" step="0.5" inputmode="decimal"></label>
+          <label>Hip, cm<input type="number" id="mHip" min="60" max="180" step="0.5" inputmode="decimal"></label>
+        </form>
+        <div class="verdict-card" id="verdictCard" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="returns" id="returns" aria-labelledby="returnsTitle">
+    <div class="section-head">
+      <h2 id="returnsTitle">The returns maths</h2>
+      <p>A try-on answers "do I like it on me". It does not answer "which size". That second question is where returns come from, so Drape answers it with arithmetic a shopper can check.</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <span class="step-no mono">01</span>
+        <h3>Ease, not guesswork</h3>
+        <p>For every size on the chart, Drape computes wearing ease at each measurement point: garment dimension minus body dimension. A dress needs room to sit and breathe; a tailored jacket needs less. Each garment carries its own intended ease.</p>
+      </li>
+      <li>
+        <span class="step-no mono">02</span>
+        <h3>Closest to the intended fit</h3>
+        <p>Sizes are scored by how far their ease sits from the intended ease, weighted toward the measurement that decides the garment — hip for trousers, chest for a jacket. The lowest score is the recommendation.</p>
+      </li>
+      <li>
+        <span class="step-no mono">03</span>
+        <h3>Honest confidence</h3>
+        <p>Confidence comes from the margin between the best and second-best size. When a shopper sits between sizes, Drape says so, names the trade-off, and prices the risk instead of pretending certainty.</p>
+      </li>
+      <li>
+        <span class="step-no mono">04</span>
+        <h3>Returns risk, with reasons</h3>
+        <p>Between-sizes placement, tight ease, length mismatch against height and missing measurements each add risk, listed in plain words. A retailer sees which orders are likely to come back before they ship.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="api" id="api" aria-labelledby="apiTitle">
+    <div class="section-head">
+      <h2 id="apiTitle">Clothsy AI, wired in</h2>
+      <p>Drape calls the public Clothsy try-on API: upload the photo, start the try-on, poll for the result. Paste a key to switch the mirror from simulation to a live render.</p>
+    </div>
+    <div class="api-grid">
+      <form class="api-form" id="apiForm">
+        <label>Clothsy API key
+          <input type="password" id="apiKey" autocomplete="off" placeholder="clothsy_live_…" spellcheck="false">
+        </label>
+        <label>API base URL
+          <input type="url" id="apiBase" spellcheck="false">
+        </label>
+        <div class="api-actions">
+          <button class="btn btn-primary" type="submit">Save key in this browser</button>
+          <button class="btn btn-quiet" type="button" id="clearKeyBtn">Remove key</button>
+        </div>
+        <p class="fineprint">The key is stored only in this browser's local storage and is never committed to the repository. HackTheFashion rules say never to put a key in browser code or a public repo — for a production store the same calls belong on a server that holds the key. Drape's adapter is written so that move is a base-URL change.</p>
+      </form>
+      <div class="api-flow">
+        <h3>What happens on Run try-on</h3>
+        <ol>
+          <li><span class="mono">POST /images</span> uploads the shopper photo and returns an image id</li>
+          <li>The selected garment is rendered to a PNG and uploaded the same way</li>
+          <li><span class="mono">POST /tryons</span> starts the try-on with both ids, the garment title and <span class="mono">consent: true</span></li>
+          <li><span class="mono">GET /tryons/{id}</span> is polled every 2.5 seconds until the result image is ready</li>
+          <li>Any failure falls back to the labeled simulation and says why. A demo result is never passed off as a Clothsy render</li>
+        </ol>
+        <p class="fineprint">One finished try-on costs one credit. The hackathon allocation is 100 try-ons per team.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="tape" aria-hidden="true"></div>
+  <div class="footer-inner">
+    <p>Drape — built solo by Vidhan Gupta for HackTheFashion Global'26, Try-On Commerce track.</p>
+    <p>Try-on by the Clothsy AI API. Interface direction follows the unslop skill by Damir Sokolovsky (@heydamir), CC BY 4.0.</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
